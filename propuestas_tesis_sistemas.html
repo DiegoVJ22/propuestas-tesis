@@ -1,0 +1,644 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  .container { padding: 1.5rem 0; }
+  .sector-header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 0.75rem 1.25rem; margin-bottom: 1rem;
+    border-radius: var(--border-radius-lg);
+    border: 0.5px solid var(--color-border-tertiary);
+    background: var(--color-background-secondary);
+    cursor: pointer; user-select: none;
+  }
+  .sector-header:hover { background: var(--color-background-primary); }
+  .sector-icon { font-size: 18px; width: 28px; text-align: center; }
+  .sector-title { font-size: 15px; font-weight: 500; color: var(--color-text-primary); flex: 1; }
+  .sector-count { font-size: 12px; color: var(--color-text-secondary); }
+  .sector-toggle { font-size: 12px; color: var(--color-text-tertiary); transition: transform 0.2s; }
+  .sector-toggle.open { transform: rotate(180deg); }
+  .proposals-list { display: none; flex-direction: column; gap: 0.75rem; margin-bottom: 1.5rem; }
+  .proposals-list.open { display: flex; }
+  .proposal-card {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    overflow: hidden;
+  }
+  .proposal-header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 0.85rem 1.25rem; cursor: pointer;
+  }
+  .proposal-header:hover { background: var(--color-background-secondary); }
+  .proposal-num {
+    font-size: 11px; font-weight: 500; padding: 2px 8px;
+    border-radius: 99px; min-width: 32px; text-align: center;
+  }
+  .proposal-title-text { font-size: 14px; color: var(--color-text-primary); flex: 1; font-weight: 500; }
+  .proposal-toggle { font-size: 11px; color: var(--color-text-tertiary); transition: transform 0.2s; }
+  .proposal-toggle.open { transform: rotate(180deg); }
+  .proposal-body { display: none; padding: 0 1.25rem 1.25rem; }
+  .proposal-body.open { display: block; }
+  .field { margin-bottom: 1rem; }
+  .field:last-child { margin-bottom: 0; }
+  .field-label {
+    font-size: 11px; font-weight: 500; text-transform: uppercase;
+    letter-spacing: 0.04em; color: var(--color-text-tertiary);
+    margin-bottom: 4px;
+  }
+  .field-value { font-size: 13px; color: var(--color-text-secondary); line-height: 1.6; }
+  .field-value ul { padding-left: 1.2rem; }
+  .field-value li { margin-bottom: 3px; }
+  .divider { height: 0.5px; background: var(--color-border-tertiary); margin: 1rem 0; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    font-size: 11px; padding: 3px 10px;
+    border-radius: 99px; border: 0.5px solid var(--color-border-secondary);
+    color: var(--color-text-secondary); background: var(--color-background-secondary);
+  }
+  .article-item { font-size: 12px; color: var(--color-text-secondary); line-height: 1.5; margin-bottom: 6px; padding-left: 0.8rem; border-left: 2px solid var(--color-border-secondary); }
+
+  .s-salud .proposal-num { background: #E1F5EE; color: #0F6E56; }
+  .s-finanzas .proposal-num { background: #E6F1FB; color: #185FA5; }
+  .s-agricola .proposal-num { background: #EAF3DE; color: #3B6D11; }
+  .s-educacion .proposal-num { background: #FAEEDA; color: #854F0B; }
+  .s-seguridad .proposal-num { background: #FBEAF0; color: #993556; }
+</style>
+
+<div class="container">
+
+<script>
+const data = {
+  sectors: [
+    {
+      id: "salud", icon: "⚕", label: "Sector salud", colorClass: "s-salud",
+      proposals: [
+        {
+          num: "S1",
+          title: "Sistema de predicción de riesgo de sepsis temprana en UCI mediante ML",
+          para: "Hospitales regionales como el Hospital Belén de Trujillo y el Regional Docente de Trujillo (HRDT), que atienden pacientes críticos en UCI.",
+          problema: "La sepsis es una emergencia médica con alta mortalidad si no se detecta a tiempo. En hospitales del Perú, el diagnóstico suele llegar tarde por falta de monitoreo automatizado y sobrecarga del personal médico.",
+          solucion: "Sistema de alerta temprana que integra datos de signos vitales (temperatura, presión, frecuencia), resultados de laboratorio (lactato, PCR, hemocultivos) y aplica modelos de ML (XGBoost, LSTM) para predecir riesgo de sepsis con varias horas de anticipación.",
+          causas: ["Evaluación clínica manual sujeta a error humano", "Sobrecarga de personal en UCI", "No existe herramienta automatizada de scoring en hospitales públicos de La Libertad", "Demora en la interpretación de resultados de laboratorio"],
+          variables: {
+            independientes: ["Signos vitales (FC, FR, T°, PAS)", "Resultados de laboratorio (lactato, WBC, PCR)", "Días de hospitalización", "Diagnóstico de ingreso"],
+            dependientes: ["Probabilidad de sepsis", "Tiempo estimado de alerta", "Nivel de severidad (qSOFA, SOFA)"]
+          },
+          diferenciador: "La mayoría de sistemas de sepsis existentes requieren integración compleja con HIS. Esta propuesta puede funcionar con entrada manual de datos o integración básica, siendo viable en hospitales públicos con infraestructura TI limitada.",
+          dataset: "Datos primarios del HRDT o Hospital Belén (requiere convenio). Dataset público: MIMIC-IV (Medical Information Mart for Intensive Care), PhysioNet.",
+          articulos: [
+            "Shashikumar et al. (2021). 'DeepAISE — An Interpretable and Recurrent Neural Survival Model for Early Prediction of Sepsis'. Artificial Intelligence in Medicine.",
+            "Moor et al. (2021). 'Early prediction of sepsis in the ICU using machine learning'. PLOS ONE.",
+            "Fuentes & Navarro (2025). 'Aplicación de ML en laboratorio clínico'. Universidad Autónoma del Perú."
+          ]
+        },
+        {
+          num: "S2",
+          title: "Detección automática de pterigión y enfermedades oculares con CNN en imagen ocular",
+          para: "Centros de salud y postas médicas de La Libertad donde el acceso a oftalmólogos es limitado. Especialmente zonas rurales de la región.",
+          problema: "El pterigión y otras enfermedades oculares tienen alta prevalencia en zonas costeras y rurales del Perú por exposición al sol y polvo. El diagnóstico requiere especialista, que es escaso fuera de Trujillo.",
+          solucion: "Aplicación móvil que capture imágenes del ojo con la cámara del smartphone y aplique un modelo CNN (tipo ResNet50 o MobileNetV2) para clasificar condiciones oculares. El médico general puede usarla como herramienta de screening.",
+          causas: ["Escasez de oftalmólogos en zonas rurales de La Libertad", "Alto costo de consulta especializada", "Diagnóstico tardío que lleva a pérdida de visión irreversible", "Falta de herramientas de telemedicina accesibles"],
+          variables: {
+            independientes: ["Imagen del segmento anterior del ojo", "Características extraídas por CNN (capas convolucionales)", "Metadatos del paciente (edad, exposición solar)"],
+            dependientes: ["Clase de condición ocular (pterigión/normal/otra)", "Probabilidad de clasificación", "Nivel de confianza del modelo"]
+          },
+          diferenciador: "A diferencia de sistemas hospitalarios complejos, este es un sistema offline-first para zonas con conectividad limitada, con modelo liviano (MobileNetV2) que corre en smartphone de gama media.",
+          dataset: "Dataset propio (fotografías recolectadas en convenio con centros de salud). Referencia: Castañeda et al. (UPC, 2025) usó dataset de imágenes de pterigión con ResNext50.",
+          articulos: [
+            "Castañeda, Moreno & Ticlavilca (UPC, 2025). 'Detección de pterigión mediante CNN ResNext50 en app móvil'. Repositorio UPC.",
+            "Fumero et al. (2022). 'ORIGA and REFUGE Datasets for Retinal Image Analysis'. Scopus.",
+            "Varela-Tapia et al. (2024). 'IA con NLP y ML en el campo de la salud'. Editorial Grupo AEA."
+          ]
+        },
+        {
+          num: "S3",
+          title: "Chatbot clínico con NLP para triaje y orientación en centros de salud primarios",
+          para: "Postas de salud y centros de atención primaria del MINSA en La Libertad, donde la demanda supera la capacidad de atención.",
+          problema: "Los pacientes esperan horas para una consulta que muchas veces solo requiere orientación básica. El personal de triaje no puede atender el volumen de consultas y se pierde tiempo valioso para casos urgentes.",
+          solucion: "Chatbot basado en NLP (usando modelos tipo BERT fine-tuned en español médico o LLM con RAG) que orienta al paciente sobre síntomas, recomienda nivel de urgencia y lo redirige al servicio correcto. Accesible por WhatsApp o web.",
+          causas: ["Saturación de consultas externas en establecimientos de salud", "Falta de canales digitales de atención al ciudadano en MINSA regional", "Pacientes con consultas no urgentes saturan emergencias", "Personal de admisión desbordado"],
+          variables: {
+            independientes: ["Texto ingresado por el paciente (síntomas)", "Historial de la conversación", "Palabras clave médicas identificadas por NLP"],
+            dependientes: ["Nivel de triaje recomendado (urgente/moderado/leve)", "Servicio sugerido", "Satisfacción del usuario"]
+          },
+          diferenciador: "Se enfoca en español peruano con terminología local y acceso por WhatsApp (canal masivo en Perú), lo que lo hace más accesible que soluciones web standalone.",
+          dataset: "No requiere dataset de imágenes. Se necesita corpus de consultas médicas en español. Referencias: MedQuAD (en inglés, traducible), historias clínicas anonimizadas con convenio DIRESA.",
+          articulos: [
+            "Barrientos, Laos & Shinoda (UPC, 2025). 'App para personas con discapacidades auditivas en hospitales públicos'. Repositorio UPC.",
+            "Varela-Tapia et al. (2024). 'IA con NLP y ML en el campo de la salud'. Editorial Grupo AEA.",
+            "Peng et al. (2023). 'A Study of Generative Large Language Model for Medical Research and Healthcare'. npj Digital Medicine."
+          ]
+        },
+        {
+          num: "S4",
+          title: "Predicción de deserción en programas de control de tuberculosis mediante ML",
+          para: "Programa de Control de Tuberculosis (PCT) de la Red de Salud de Trujillo, que tiene alta carga de TB en zonas urbano-marginales.",
+          problema: "La tuberculosis es una enfermedad controlable con tratamiento, pero tiene alta tasa de abandono en Perú. El abandono genera resistencia bacteriana (TB-MDR) y reinfección comunitaria.",
+          solucion: "Modelo predictivo (Random Forest, Gradient Boosting) que, en base a datos del paciente (distancia al establecimiento, condición socioeconómica, adherencia en primeras semanas, comorbilidades), prediga probabilidad de abandono y genere alerta para intervención de seguimiento.",
+          causas: ["No existe sistema de alerta para identificar pacientes en riesgo de abandono", "El seguimiento es manual y reactivo", "Factores socioeconómicos no se integran al monitoreo clínico", "Alta carga de pacientes por enfermera de PCT"],
+          variables: {
+            independientes: ["Número de dosis tomadas en primera fase", "Distancia domicilio-establecimiento", "Condición laboral", "Comorbilidades (VIH, diabetes)", "Edad, sexo"],
+            dependientes: ["Probabilidad de abandono", "Semana estimada de riesgo de deserción"]
+          },
+          diferenciador: "Existe investigación sobre TB en Perú, pero muy poco sobre predicción de abandono con ML usando datos del sistema de salud real. La colaboración con la Red de Salud Trujillo da acceso a datos únicos.",
+          dataset: "Datos del sistema ESNCT (Estrategia Sanitaria Nacional de PCT) con convenio DIRESA La Libertad. Dataset de referencia: Global TB Report (OMS).",
+          articulos: [
+            "WHO Global Tuberculosis Report 2024. Ginebra: OMS.",
+            "Sultana et al. (2023). 'Machine learning for predicting tuberculosis treatment outcomes'. Tropical Medicine & International Health.",
+            "MINSA Perú (2023). 'Análisis de situación de TB en Perú'. Boletín Epidemiológico."
+          ]
+        },
+        {
+          num: "S5",
+          title: "Sistema de análisis de imágenes de radiografías de tórax para screening de neumonía con Deep Learning",
+          para: "Centros de salud de La Libertad que realizan radiografías pero no cuentan con radiólogo disponible las 24 horas.",
+          problema: "Las radiografías de tórax son el examen más usado para diagnosticar neumonía, pero su interpretación requiere radiólogo. En muchos hospitales de la región existe demora de días para obtener el informe.",
+          solucion: "Sistema web que recibe imágenes DICOM de radiografías, aplica un modelo CNN (ResNet50 o DenseNet121 pre-entrenado en CheXNet) para detectar patrones de neumonía y genera un reporte preliminar para el médico tratante.",
+          causas: ["Escasez de radiólogos fuera del HRDT", "Demora en entrega de informes radiológicos", "Diagnóstico tardío de neumonía en niños y adultos mayores", "No existe herramienta de apoyo diagnóstico para médicos generales"],
+          variables: {
+            independientes: ["Imagen de radiografía de tórax (DICOM/JPG)", "Características visuales extraídas por CNN", "Edad y sexo del paciente"],
+            dependientes: ["Clasificación: normal / neumonía bacteriana / neumonía viral", "Probabilidad de cada clase", "Zona de activación (Grad-CAM)"]
+          },
+          diferenciador: "Uso de Grad-CAM para explicabilidad (el médico ve qué zona de la imagen activó el diagnóstico), lo que aumenta la confianza clínica. La mayoría de trabajos similares en Perú no incluyen explicabilidad.",
+          dataset: "ChestX-ray14 (NIH, 112,120 imágenes), CheXpert (Stanford), Kaggle Chest X-Ray Images (Pneumonia). Posibilidad de recolección local con convenio hospitalario.",
+          articulos: [
+            "Rajpurkar et al. (2017). 'CheXNet: Radiologist-Level Pneumonia Detection on Chest X-Rays'. Stanford ML Group.",
+            "Wang et al. (2017). 'ChestX-ray8: Hospital-scale Chest X-ray Database'. CVPR.",
+            "Fuentes & Navarro (2025). 'ML en laboratorio clínico RedLab Perú'. Universidad Autónoma del Perú."
+          ]
+        }
+      ]
+    },
+    {
+      id: "finanzas", icon: "💳", label: "Sector financiero y microfinanzas", colorClass: "s-finanzas",
+      proposals: [
+        {
+          num: "F1",
+          title: "Modelo de scoring crediticio alternativo para microempresarios informales con ML",
+          para: "Microfinancieras, cajas municipales (como Caja Trujillo o Caja Sullana) y cooperativas que atienden a microempresarios del sector informal en La Libertad.",
+          problema: "El 70% de microempresarios en Perú no tiene historial crediticio formal, por lo que no acceden a crédito. Las entidades financieras usan métodos tradicionales (centrales de riesgo) que excluyen a este segmento.",
+          solucion: "Modelo de scoring alternativo que usa datos no tradicionales: patrones de pago de servicios básicos, movimientos de billeteras digitales (Yape/Plin), historial de ventas en plataformas de comercio, datos de geolocalización del negocio. Algoritmos: XGBoost, Random Forest, LightGBM.",
+          causas: ["Ausencia de historial crediticio en la economía informal", "Modelos de scoring tradicionales excluyen datos alternativos", "Alta demanda no atendida de crédito en microempresarios", "Riesgo elevado percibido por entidades sin datos suficientes"],
+          variables: {
+            independientes: ["Regularidad de pago de servicios (agua, luz)", "Volumen de transacciones en billeteras digitales", "Años de operación del negocio", "Zona geográfica", "Sector económico"],
+            dependientes: ["Score crediticio alternativo (0-1000)", "Probabilidad de incumplimiento (PD)", "Segmento de riesgo"]
+          },
+          diferenciador: "Existen trabajos con scoring ML para banca formal. Esta propuesta usa datos alternativos específicos del ecosistema financiero peruano (Yape, Plin) que aún no han sido ampliamente explorados en investigación académica nacional.",
+          dataset: "Datos sintéticos generados con técnicas GAN si no hay acceso a datos reales. Dataset público: Home Credit Default Risk (Kaggle). Posible convenio con Caja Trujillo.",
+          articulos: [
+            "Villanueva (ULima, 2025). 'Predicción de riesgo crediticio con XGBoost, LightGBM y Boosted Random Forest'. Repositorio ULima.",
+            "Dumitrescu et al. (2022). 'Machine learning for credit scoring: Improving logistic regression with non-linear decision-tree effects'. European Journal of Operational Research.",
+            "SBS Perú (2024). 'Inclusión financiera en el Perú: Reporte anual'."
+          ]
+        },
+        {
+          num: "F2",
+          title: "Sistema de detección de fraude en transacciones digitales con aprendizaje no supervisado",
+          para: "Cooperativas de ahorro y crédito (CAC) y microfinancieras de La Libertad que han migrado a plataformas digitales pero carecen de sistemas antifraude.",
+          problema: "El fraude en transacciones digitales crece exponencialmente con la digitalización financiera. Las CAC pequeñas no tienen presupuesto para soluciones antifraude comerciales y operan sin ningún sistema de detección.",
+          solucion: "Sistema de detección de anomalías usando Isolation Forest, Autoencoders y One-Class SVM para identificar transacciones sospechosas en tiempo real, sin necesidad de datos etiquetados (aprendizaje no supervisado). Genera alertas al área de cumplimiento.",
+          causas: ["Digitalización acelerada sin implementación de controles de seguridad", "Las CAC pequeñas no pueden costear soluciones comerciales como SAS o FICO", "Ausencia de área especializada en ciberseguridad financiera", "Aumento de clonación de tarjetas y phishing en la región"],
+          variables: {
+            independientes: ["Monto de transacción", "Hora del día", "Frecuencia de transacciones por período", "Geolocalización", "Tipo de operación", "Dispositivo usado"],
+            dependientes: ["Score de anomalía", "Clasificación: normal/sospechosa/fraude", "Tiempo de detección"]
+          },
+          diferenciador: "El enfoque no supervisado no requiere datos etiquetados (que no existen en CAC pequeñas) y puede desplegarse con bajo costo usando Python/Scikit-learn, lo que lo hace viable sin inversión en infraestructura costosa.",
+          dataset: "Credit Card Fraud Detection (Kaggle, 284,807 transacciones). IEEE-CIS Fraud Detection Dataset. Datos propios con convenio.",
+          articulos: [
+            "Abdallah et al. (2016). 'Fraud detection system: A survey'. Journal of Network and Computer Applications.",
+            "Pozzolo et al. (2018). 'Credit card fraud detection: A realistic modeling and a novel learning strategy'. IEEE TNNLS.",
+            "SBS Perú (2023). 'Estadísticas del sistema de cajas municipales'."
+          ]
+        },
+        {
+          num: "F3",
+          title: "Predicción de morosidad en carteras de microcrédito rural con series temporales",
+          para: "Agencias rurales de cajas municipales (Caja Trujillo, Caja Piura) que otorgan créditos agropecuarios en provincias de La Libertad (Otuzco, Julcán, Bolívar).",
+          problema: "Los créditos rurales tienen alta morosidad por factores climáticos, precios de commodities y estacionalidad agrícola. Las entidades no tienen modelos que anticipen deterioro de cartera.",
+          solucion: "Modelos de series temporales (Prophet, LSTM, ARIMA con variables exógenas) que combinan datos de cartera crediticia con variables macroeconómicas (precio de commodities, índice de lluvias, campaña agrícola) para predecir morosidad futura.",
+          causas: ["Ausencia de modelos predictivos en agencias rurales", "Alta dependencia de precio de commodities (caña, papa, maíz)", "Efectos del Fenómeno El Niño en capacidad de pago", "Evaluación de crédito desvinculada de contexto agroclimático"],
+          variables: {
+            independientes: ["Tasas de morosidad históricas", "Precios de commodities (BCRP)", "Índice pluviométrico (SENAMHI)", "Campaña agrícola (MINAGRI)", "Tasa de desempleo regional"],
+            dependientes: ["Tasa de morosidad proyectada", "Nivel de provisiones recomendadas", "Clasificación de riesgo de cartera"]
+          },
+          diferenciador: "La integración de variables climáticas y agrícolas con datos de cartera es un enfoque novedoso para el contexto peruano, donde el crédito rural está altamente correlacionado con factores climáticos ignorados en modelos tradicionales.",
+          dataset: "BCRP (datos económicos), SENAMHI (datos climáticos), MIDAGRI (producción agrícola). Datos de cartera con convenio con caja municipal.",
+          articulos: [
+            "Fernández et al. (UPC, 2025). 'Optimización de riego en cultivos de papa con IoT'. Repositorio UPC (contexto clima-producción).",
+            "Beck et al. (2018). 'Machine learning and AI in banking'. McKinsey Global Institute.",
+            "BCRP (2024). 'Reporte de Estabilidad Financiera. Sistema de cajas municipales'."
+          ]
+        },
+        {
+          num: "F4",
+          title: "Análisis de sentimiento de redes sociales para anticipar crisis de reputación en entidades financieras con NLP",
+          para: "Cajas municipales, cooperativas y bancos regionales con presencia en redes sociales que necesitan monitoreo de reputación en tiempo real.",
+          problema: "Las entidades financieras en Perú no monitorean sistemáticamente su reputación digital. Crisis de confianza no detectadas pueden generar corridas de depósitos y pérdidas millonarias.",
+          solucion: "Sistema de scraping + NLP que monitorea Twitter/X, Facebook y Google Reviews en tiempo real, aplica análisis de sentimiento (BERT en español, RoBERTa), clasifica menciones y genera alertas de riesgo reputacional con dashboard para gerencia.",
+          causas: ["Ausencia de herramientas de social listening en entidades financieras de tamaño mediano", "Crisis virales en redes se materializan en 24-48 horas", "La SBS no requiere monitoreo de riesgo reputacional digital aún", "Desconexión entre área de comunicaciones y gestión de riesgos"],
+          variables: {
+            independientes: ["Texto de publicaciones y comentarios", "Volumen de menciones por período", "Plataforma de origen", "Número de interacciones (shares, likes)"],
+            dependientes: ["Score de sentimiento (positivo/negativo/neutro)", "Índice de riesgo reputacional", "Probabilidad de crisis"]
+          },
+          diferenciador: "La mayoría de herramientas de social listening son SaaS costosas (Brandwatch, Mention). Esta propuesta es una solución open-source adaptada al español peruano y a la dinámica financiera local.",
+          dataset: "Twitter Academic API, scraping de Facebook público, Google Places API. Corpus de referencia: TASS (análisis de sentimiento en español).",
+          articulos: [
+            "Rojas et al. (2021). 'Análisis de sentimiento en español con BERT'. Revista Iberoamericana de IA.",
+            "Medhat et al. (2014). 'Sentiment analysis algorithms and applications: A survey'. Ain Shams Engineering Journal.",
+            "SBS Perú (2024). 'Marco de gestión de riesgo operacional para el sistema financiero'."
+          ]
+        },
+        {
+          num: "F5",
+          title: "Motor de recomendación de productos financieros personalizados con filtrado colaborativo",
+          para: "Cajas municipales y cooperativas de La Libertad que buscan incrementar la venta cruzada (cross-selling) de productos financieros a sus clientes.",
+          problema: "Las entidades financieras ofrecen los mismos productos a todos sus clientes sin personalización. Esto genera baja conversión de ofertas y desaprovechamiento de datos del cliente.",
+          solucion: "Sistema de recomendación híbrido (filtrado colaborativo + filtrado basado en contenido) que analiza el perfil del cliente, historial de productos, comportamiento transaccional y sugiere el producto más adecuado (ahorro, seguro, crédito complementario) en el momento adecuado.",
+          causas: ["Estrategia comercial genérica sin segmentación avanzada", "Subutilización de los datos de clientes existentes", "Baja penetración de seguros y productos de ahorro en clientes actuales", "Área de marketing sin capacidades analíticas"],
+          variables: {
+            independientes: ["Historial de productos contratados", "Perfil demográfico", "Comportamiento transaccional", "Segmento de cliente", "Productos usados por clientes similares"],
+            dependientes: ["Producto recomendado", "Probabilidad de contratación", "Ingreso esperado por recomendación"]
+          },
+          diferenciador: "A diferencia de sistemas de recomendación de e-commerce, este está diseñado para el contexto financiero regulado, incorporando restricciones de idoneidad del producto (qué puede ofrecer una entidad según perfil de riesgo del cliente).",
+          dataset: "Datos propios de la entidad financiera (con convenio). Dataset de referencia: MovieLens (para validar arquitectura de filtrado colaborativo), UCI ML Repository.",
+          articulos: [
+            "Koren et al. (2009). 'Matrix Factorization Techniques for Recommender Systems'. IEEE Computer.",
+            "Villanueva (ULima, 2025). 'Credit risk methodology con boosting algorithms'. Repositorio ULima.",
+            "ASBANC Perú (2024). 'Reporte de inclusión financiera y productos del sistema bancario'."
+          ]
+        }
+      ]
+    },
+    {
+      id: "agricola", icon: "🌾", label: "Sector agrícola y agroindustrial", colorClass: "s-agricola",
+      proposals: [
+        {
+          num: "A1",
+          title: "Detección de plagas y enfermedades en cultivos de espárrago con Deep Learning e imágenes UAV",
+          para: "Empresas agroindustriales y pequeños productores de espárrago de La Libertad (principal región exportadora de espárrago en el mundo).",
+          problema: "La Libertad produce el 65% del espárrago exportado por Perú. Las plagas y enfermedades como Stemphylium y roya generan pérdidas de hasta 30% de la cosecha. La detección es manual y tardía.",
+          solucion: "Sistema que procesa imágenes capturadas por dron (UAV) o smartphone y aplica YOLO (You Only Look Once) o EfficientDet para detectar y localizar en tiempo real zonas con plaga o enfermedad. Genera mapa de calor del campo afectado.",
+          causas: ["Monitoreo manual es costoso y no cubre toda la extensión del campo", "Los productores pequeños no tienen acceso a agrónomos especializados", "Detección tardía aumenta el uso de pesticidas y reduce calidad de exportación", "Inexistencia de herramientas de visión por computadora específicas para espárrago"],
+          variables: {
+            independientes: ["Imagen aérea/terrestre del cultivo", "Índices de vegetación (NDVI si hay cámara multiespectral)", "Etapa fenológica del cultivo"],
+            dependientes: ["Tipo de plaga/enfermedad detectada", "Porcentaje de área afectada", "Nivel de severidad", "Coordenadas GPS de la zona afectada"]
+          },
+          diferenciador: "Existen trabajos sobre tomate, maíz y papa con CNN, pero no existe investigación específica sobre espárrago en el contexto agroexportador de La Libertad. El espárrago es estratégico y tiene datasets vacíos en esta región.",
+          dataset: "Dataset propio (recolección de imágenes en campos de La Libertad). Referencia base: PlantVillage (Kaggle), Plant Disease Recognition (CVPPP).",
+          articulos: [
+            "Fuentes et al. (2022). 'Deep Learning-based methods for detection of plant diseases'. Plant Pathology.",
+            "Concytec ALICIA (2022). 'Detección de plagas en cultivos de maíz en La Libertad con redes neuronales'. UPAO.",
+            "FAO (2023). 'The State of Food and Agriculture: Technology transformation in agrifood systems'."
+          ]
+        },
+        {
+          num: "A2",
+          title: "Sistema de riego inteligente basado en IoT y ML para optimizar el consumo de agua en cultivos de La Libertad",
+          para: "Pequeños y medianos agricultores de las zonas irrigadas de La Libertad (valle Chicama, Virú, Moche) donde el agua escasea en épocas de sequía.",
+          problema: "El uso ineficiente del agua en agricultura genera escasez hídrica, aumento de costos y baja productividad. El riego se realiza por horario fijo, sin considerar humedad real del suelo ni condiciones climáticas.",
+          solucion: "Red de sensores IoT (sensores de humedad de suelo, temperatura, pluviómetros) conectados a una plataforma que usa modelos de ML (Regresión, Random Forest) para predecir la necesidad de riego y activar/desactivar electroválvulas automáticamente.",
+          causas: ["Riego por inundación predominante en la región (altísimo consumo)", "Agricultores no tienen datos en tiempo real del estado del suelo", "Eficiencia hídrica no monitoreada en parcelas pequeñas", "Impacto del Fenómeno El Niño en disponibilidad de agua"],
+          variables: {
+            independientes: ["Humedad del suelo (%)", "Temperatura ambiental", "Precipitación acumulada", "Evapotranspiración estimada", "Etapa del cultivo"],
+            dependientes: ["Volumen de riego recomendado (litros/m²)", "Tiempo de riego", "Ahorro de agua vs. método tradicional"]
+          },
+          diferenciador: "Se combina IoT de bajo costo (sensores con ESP32 o Arduino) con un modelo predictivo local, lo que reduce el costo de implementación respecto a soluciones comerciales como Netafim o Trimble, haciéndolo accesible para pequeños productores.",
+          dataset: "Datos generados por sensores propios. Referencia: UCI ML Repository (Weather), NASA POWER (datos climáticos globales), SENAMHI La Libertad.",
+          articulos: [
+            "Anci & Hermosa (ULima, 2025). 'Sistema de irrigación inteligente con IoT para tomate'. Repositorio ULima.",
+            "Sánchez, Bravo & Vasquez (UPC, 2025). 'Optimización de riego en papa con sistema automatizado'. Repositorio UPC.",
+            "FAO (2022). 'Tecnologías digitales en agricultura de pequeña escala'. Informe técnico."
+          ]
+        },
+        {
+          num: "A3",
+          title: "Predicción de rendimiento y precio de cosecha de caña de azúcar con ML y datos satelitales",
+          para: "Cooperativas azucareras y agricultores del valle Chicama-Ascope (mayor zona cañera del Perú), donde Casa Grande y Cartavio son actores clave.",
+          problema: "Los agricultores no pueden predecir con anticipación el rendimiento de su cosecha ni el precio que recibirán, lo que impide planificación financiera y de logística. Las pérdidas por decisiones erróneas son cuantiosas.",
+          solucion: "Modelo de predicción de rendimiento usando imágenes satelitales Sentinel-2 (NDVI, EVI), datos climáticos (SENAMHI) y variables agrícolas, combinado con modelo de predicción de precio usando series temporales (LSTM, Prophet) de mercado internacional.",
+          causas: ["Precio de caña ligado al precio internacional del azúcar (volátil)", "Sin datos de campo sistemáticos para predecir rendimiento", "Planificación logística deficiente por desconocimiento del volumen de cosecha", "Pequeños agricultores vendidos a intermediarios sin información de precio justo"],
+          variables: {
+            independientes: ["NDVI/EVI de imágenes Sentinel-2", "Temperatura y precipitación mensual", "Precio histórico del azúcar (bolsa NY)", "Variedad de caña", "Meses desde la siembra"],
+            dependientes: ["Toneladas de caña por hectárea (predicción)", "Precio estimado en chacra", "Fecha óptima de cosecha"]
+          },
+          diferenciador: "La integración de percepción remota (imágenes satelitales gratuitas Sentinel-2) con ML para predicción de rendimiento de caña en La Libertad es una brecha de investigación identificada. La mayoría de trabajos peruanos se enfocan en papa y tomate.",
+          dataset: "Sentinel-2 (Copernicus, gratuito), SENAMHI, MIDAGRI (producción), Bloomberg/Quandl (precio azúcar). Posible colaboración con cooperativas del valle Chicama.",
+          articulos: [
+            "Fernández, Peralta & Manrique (UPC, 2025). 'Cambio climático y producción agrícola: IA para rendimiento de cultivos'. Repositorio UPC.",
+            "Lobell & Burke (2010). 'On the use of statistical models to predict crop yield responses to climate change'. Agricultural and Forest Meteorology.",
+            "ESA (2023). 'Sentinel-2 User Handbook'. European Space Agency."
+          ]
+        },
+        {
+          num: "A4",
+          title: "Clasificación automática de calidad de fruta de exportación con visión por computadora",
+          para: "Plantas de empaque de arándano, palta y uva de La Libertad que exportan a mercados europeos y norteamericanos con estrictos estándares de calidad.",
+          problema: "La clasificación manual de fruta en planta de empaque depende de operarios con distintos criterios, genera errores, es lenta y costosa. Los rechazos en destino por calidad son pérdidas directas de exportación.",
+          solucion: "Sistema de visión por computadora (cámara industrial + modelo CNN entrenado) que clasifica fruta en tiempo real según calibre, color, presencia de defectos (manchas, deformaciones) en la faja transportadora, antes del empaque.",
+          causas: ["Clasificación manual inconsistente entre operarios", "Alta velocidad de la línea de empaque supera capacidad humana de inspección", "Rechazos fitosanitarios en destino por problemas no detectados", "Costo de mano de obra especializada en control de calidad"],
+          variables: {
+            independientes: ["Imagen RGB de la fruta en múltiples ángulos", "Características extraídas: color (HSV), textura, forma, tamaño"],
+            dependientes: ["Categoría de calidad (Extra/Primera/Segunda/Descarte)", "Tipo de defecto detectado", "Precisión y velocidad de clasificación"]
+          },
+          diferenciador: "Se enfoca en fruta de exportación andina (arándano/palta) que tiene características distintas a las frutas estudiadas en trabajos internacionales (manzana, naranja). La creación del dataset local es en sí misma una contribución de investigación.",
+          dataset: "Dataset propio creado en planta de empaque local (requiere convenio con agroexportadora). Referencia: Fruit-360 (Kaggle), PlantVillage.",
+          articulos: [
+            "Tian et al. (2019). 'Computer vision technology in agricultural automation'. Information Processing in Agriculture.",
+            "Bhatt & Pant (2015). 'Automatic apple grading model development based on machine vision'. Young Researchers and Elite Club.",
+            "PROMPERU (2024). 'Reporte de exportaciones agroindustriales de La Libertad'."
+          ]
+        },
+        {
+          num: "A5",
+          title: "Plataforma de trazabilidad agrícola con blockchain e IoT para cadena de exportación",
+          para: "Cooperativas de productores de arándano, espárrago y mango de La Libertad que exportan a mercados que exigen trazabilidad (UE, EEUU).",
+          problema: "Los mercados internacionales (especialmente la UE con la nueva regulación de debida diligencia) exigen trazabilidad completa del producto desde la chacra hasta el punto de venta. Las cooperativas no tienen sistemas para garantizar esto.",
+          solucion: "Plataforma que integra sensores IoT (temperatura, humedad, GPS) en toda la cadena (campo → planta → exportación), registra eventos en una blockchain permisionada (Hyperledger Fabric) y genera código QR para que el importador verifique el historial completo del producto.",
+          causas: ["Nueva regulación de trazabilidad de la UE (2024) es requisito de exportación", "Falsificación de certificados de origen en la cadena agroexportadora", "Falta de digitalización en eslabones intermedios de la cadena", "Productores pequeños excluidos por no poder certificar trazabilidad"],
+          variables: {
+            independientes: ["Datos de campo (temperatura, humedad, fechas)", "Registros de operaciones en cada eslabón de la cadena", "Identidad del actor (productor, planta, exportador)"],
+            dependientes: ["Integridad del registro (inmutabilidad blockchain)", "Tiempo de trazabilidad completa", "Porcentaje de cadena cubierta digitalmente"]
+          },
+          diferenciador: "La combinación de blockchain permisionada + IoT para el contexto agroexportador peruano es novedosa. Existen trabajos teóricos de blockchain en agricultura, pero muy pocos con implementación real en cooperativas de La Libertad.",
+          dataset: "No requiere dataset externo. Los datos son generados por los sensores y la plataforma. Referencia técnica: Hyperledger Fabric, MQTT protocol.",
+          articulos: [
+            "Kshetri (2018). 'Can blockchain strengthen the Internet of Things?'. IT Professional.",
+            "Kamble et al. (2020). 'Blockchain technology for facilitating supply chain sustainability'. Journal of Cleaner Production.",
+            "MINCETUR Perú (2024). 'Requisitos de trazabilidad para exportaciones agroalimentarias a la UE'."
+          ]
+        }
+      ]
+    },
+    {
+      id: "educacion", icon: "📚", label: "Sector educación", colorClass: "s-educacion",
+      proposals: [
+        {
+          num: "E1",
+          title: "Sistema de predicción de deserción universitaria con ML en la UNT",
+          para: "Universidad Nacional de Trujillo (UNT), específicamente para la Dirección de Bienestar Universitario y las facultades con mayor índice de deserción.",
+          problema: "La deserción universitaria en universidades públicas peruanas es alta (estimada en 20-30%). La UNT no tiene un sistema predictivo para identificar estudiantes en riesgo a tiempo y realizar intervención oportuna.",
+          solucion: "Modelo de ML (Random Forest, Gradient Boosting, Regresión Logística) que analiza datos académicos (notas, asistencia, créditos aprobados) y socioeconómicos del estudiante para predecir probabilidad de deserción por semestre, con interfaz para tutores académicos.",
+          causas: ["No existe sistema de alerta temprana en la UNT para estudiantes en riesgo", "La intervención de bienestar universitario es reactiva, no preventiva", "Datos académicos dispersos en sistemas no integrados", "Factores socioeconómicos no se consideran en el seguimiento académico"],
+          variables: {
+            independientes: ["Promedio ponderado acumulado", "Porcentaje de asistencia", "Créditos reprobados", "Condición socioeconómica (beca, trabajo)", "Semestre de ingreso", "Modalidad de admisión"],
+            dependientes: ["Probabilidad de deserción", "Semestre estimado de riesgo", "Grupo de riesgo (alto/medio/bajo)"]
+          },
+          diferenciador: "A diferencia de estudios internacionales, este se enfoca en el contexto de universidad pública peruana con condicionantes específicos (gratuidad, becas Pronabec, modalidades de admisión). Los datos propios de la UNT dan ventaja competitiva a la investigación.",
+          dataset: "Datos del Sistema de Gestión Académica de la UNT (con aprobación institucional). Referencia: Salas & Caldas (PUCP, 2024). 'Predicting undergraduate academic performance with ML'.",
+          articulos: [
+            "Salas & Caldas (PUCP, 2024). 'Predicting undergraduate academic performance: A machine learning approach'. Educación PUCP.",
+            "Cardona et al. (2015). 'Data mining in education'. WIREs Data Mining and Knowledge Discovery.",
+            "Revisión sistemática sobre ML en educación superior 2019-2024. UCV Repositorio (2024)."
+          ]
+        },
+        {
+          num: "E2",
+          title: "Tutor virtual adaptativo con IA para matemáticas en educación secundaria rural",
+          para: "Instituciones educativas de zonas rurales de La Libertad (Otuzco, Santiago de Chuco, Bolívar) donde hay déficit de docentes de matemáticas.",
+          problema: "Los resultados PISA y ECE muestran que los estudiantes peruanos de zonas rurales tienen niveles críticos en matemáticas. La falta de docentes especializados y la heterogeneidad del aula hacen inviable la enseñanza personalizada.",
+          solucion: "Plataforma de tutoría inteligente (ITS - Intelligent Tutoring System) que adapta los ejercicios de matemáticas al nivel del estudiante usando modelos de conocimiento (BKT - Bayesian Knowledge Tracing) y NLP para interacción en lenguaje natural por chatbot.",
+          causas: ["Déficit de docentes de matemáticas en zonas rurales (MINEDU, 2023)", "Enseñanza grupal no puede adaptarse al ritmo individual de cada estudiante", "Escaso material didáctico digital en español adaptado al currículo peruano", "Estudiantes rurales sin acceso a tutorías privadas"],
+          variables: {
+            independientes: ["Historial de respuestas del estudiante", "Tiempo de respuesta por ejercicio", "Tipo de error cometido", "Nivel curricular (grado/competencia)"],
+            dependientes: ["Nivel de dominio por competencia (0-1, BKT)", "Dificultad del ejercicio siguiente (adaptación)", "Progreso acumulado del estudiante"]
+          },
+          diferenciador: "Existe Khan Academy y similares, pero no están adaptados al Currículo Nacional Peruano (CNEB) ni al contexto rural andino. Esta propuesta usa el CNEB como base y puede funcionar offline (descargable) para zonas sin internet estable.",
+          dataset: "Datos propios (interacciones de estudiantes en la plataforma). Referencia: ASSISTments (plataforma ITS con dataset público), EdNet (KT dataset).",
+          articulos: [
+            "Corbett & Anderson (1994). 'Knowledge Tracing: Modeling the Acquisition of Procedural Knowledge'. User Modeling and User-Adapted Interaction.",
+            "Choi et al. (2020). 'EdNet: A Large-Scale Hierarchical Dataset in Education'. AIED 2020.",
+            "MINEDU Perú (2023). 'Resultados de la Evaluación Censal de Estudiantes (ECE) 2023'."
+          ]
+        },
+        {
+          num: "E3",
+          title: "Análisis automático de ensayos estudiantiles con NLP para retroalimentación formativa",
+          para: "Facultades de la UNT y otras universidades de Trujillo donde se asignan ensayos académicos como evaluación, pero la retroalimentación tarda semanas.",
+          problema: "Los docentes universitarios no tienen tiempo para dar retroalimentación detallada a cada ensayo cuando tienen grupos de 40-80 estudiantes. Los estudiantes no saben en qué mejorar hasta que ya pasó la evaluación.",
+          solucion: "Sistema NLP que analiza ensayos estudiantiles en español y proporciona retroalimentación automática sobre: coherencia argumentativa, cohesión textual, riqueza léxica, errores gramaticales y estructura del ensayo. Usa modelos tipo BERT en español (BETO) o GPT.",
+          causas: ["Ratio docente-estudiante alto en universidades públicas", "Retroalimentación tardía pierde efecto formativo", "No existe herramienta en español adaptada a escritura académica universitaria peruana", "Estudiantes de primer año con deficiencias graves en escritura académica"],
+          variables: {
+            independientes: ["Texto del ensayo", "Métricas de cohesión (conectores, referencia anafórica)", "Riqueza léxica (TTR)", "Estructura argumentativa detectada"],
+            dependientes: ["Puntuación por dimensión (coherencia, cohesión, gramática)", "Tipo de retroalimentación generada", "Correlación con calificación del docente"]
+          },
+          diferenciador: "Las herramientas existentes (Grammarly, Turnitin Feedback Studio) son en inglés o muy costosas. Esta propuesta es en español peruano, open-source y adaptada al tipo de ensayo académico universitario del currículo peruano.",
+          dataset: "Dataset propio (ensayos estudiantiles con permiso ético). Referencias: CREA corpus (RAE), CAES corpus (escritura académica en español). Anotación manual para fine-tuning.",
+          articulos: [
+            "Warschauer & Grimes (2008). 'Automated writing assessment in the classroom'. Pedagogies.",
+            "Cañete et al. (2020). 'Spanish Pre-Trained BERT Model and Evaluation Data (BETO)'. PML4DC at ICLR 2020.",
+            "Revisión sistemática ML en educación superior 2019-2024. UCV Repositorio (2024)."
+          ]
+        },
+        {
+          num: "E4",
+          title: "Sistema de recomendación de recursos educativos abiertos (OER) personalizados para docentes rurales",
+          para: "Docentes de educación básica regular (EBR) en zonas rurales de La Libertad que participan en programas de formación continua del MINEDU.",
+          problema: "El MINEDU tiene miles de recursos en la Plataforma PerúEduca, pero los docentes no saben cuáles son los más relevantes para su contexto, grado o área curricular. La búsqueda manual es ineficiente y los docentes terminan no usando la plataforma.",
+          solucion: "Motor de recomendación que analiza el perfil del docente (grado, área, región, historial de uso) y aplica filtrado colaborativo + análisis de contenido con NLP para sugerir los recursos más adecuados para su realidad específica.",
+          causas: ["PerúEduca tiene más de 50,000 recursos sin sistema de recomendación personalizada", "Brecha digital docente limita la búsqueda avanzada", "Recursos descontextualizados de la realidad rural andina", "Baja tasa de uso efectivo de PerúEduca en zonas rurales"],
+          variables: {
+            independientes: ["Perfil del docente (área, grado, región)", "Historial de recursos visitados/descargados", "Contenido del recurso (NLP sobre texto, tags, descripción)", "Interacciones de docentes similares"],
+            dependientes: ["Recursos recomendados (ranking)", "Relevancia percibida (feedback del docente)", "Tasa de uso después de la recomendación"]
+          },
+          diferenciador: "Propone mejorar un sistema real existente (PerúEduca/MINEDU) con un módulo de recomendación, lo que facilita la transferibilidad de los resultados al sector público. Es un problema real con impacto directo en política educativa.",
+          dataset: "Datos de uso de PerúEduca (requiere convenio MINEDU/DRELL). Dataset de recursos: Dublin Core metadata de OER. Referencia técnica: MovieLens para validar arquitectura.",
+          articulos: [
+            "Aggarwal (2016). 'Recommender Systems: The Textbook'. Springer.",
+            "Drachsler et al. (2015). 'Panorama of Recommender Systems to Support Learning'. Springer.",
+            "MINEDU Perú (2023). 'Estadísticas de uso de PerúEduca. Informe de gestión'."
+          ]
+        },
+        {
+          num: "E5",
+          title: "Detección temprana de dislexia en niños de primaria mediante análisis de escritura manuscrita con IA",
+          para: "Instituciones educativas de nivel primario de Trujillo, con apoyo de psicólogos y especialistas en educación especial del MINEDU.",
+          problema: "La dislexia afecta al 5-15% de niños en edad escolar. En Perú, la detección es tardía (promedio 9 años) porque depende de especialistas escasos. Muchos niños son etiquetados como 'lentos' sin diagnóstico adecuado.",
+          solucion: "Sistema que analiza muestras de escritura manuscrita escaneada (o capturada con tablet) de niños y aplica modelos de visión por computadora + ML para detectar patrones característicos de dislexia (inversión de letras, omisiones, confusiones b/d/p/q). Apoya el diagnóstico del especialista.",
+          causas: ["Escasez de psicólogos y especialistas en aprendizaje en escuelas públicas", "Diagnóstico basado en pruebas manuales subjetivas y costosas", "Maestros no tienen herramientas para identificar señales de alerta", "Intervención tardía afecta trayectoria académica completa del niño"],
+          variables: {
+            independientes: ["Imagen de escritura manuscrita del niño", "Características extraídas: inversiones, omisiones, sustituciones", "Edad y grado escolar", "Tiempo de escritura (si se captura en tiempo real en tablet)"],
+            dependientes: ["Probabilidad de indicadores de dislexia", "Tipo de error predominante", "Nivel de riesgo (bajo/moderado/alto)"]
+          },
+          diferenciador: "Es un tema con impacto social directo, poco explorado en el Perú, con alta posibilidad de publicación en revistas de educación y neuropsicología. La naturaleza multidisciplinaria (Sistemas + Psicología) facilita colaboración con otras facultades de la UNT.",
+          dataset: "Dataset propio (escrituras de niños con y sin diagnóstico, con consentimiento). Referencia: ICDAR Handwriting datasets, DysLexia Handwriting Dataset (limitado, en inglés).",
+          articulos: [
+            "Asselborn et al. (2018). 'Automated human-level diagnosis of dysgraphia using a consumer tablet'. npj Digital Medicine.",
+            "Rello & Baeza-Yates (2015). 'Detecting readers with dyslexia using machine learning with eye tracking measures'. W4A.",
+            "MINEDU Perú (2022). 'Necesidades educativas especiales en el sistema educativo peruano'."
+          ]
+        }
+      ]
+    },
+    {
+      id: "seguridad", icon: "🛡", label: "Sector seguridad ciudadana y gestión pública", colorClass: "s-seguridad",
+      proposals: [
+        {
+          num: "G1",
+          title: "Sistema predictivo de zonas de riesgo delictivo en Trujillo con ML y datos geoespaciales",
+          para: "Gerencia de Seguridad Ciudadana de la Municipalidad Provincial de Trujillo y la PNP Región La Libertad.",
+          problema: "Trujillo es una de las ciudades con mayor índice delictivo del Perú. La asignación de patrullaje policial es empírica y no basada en datos. Los recursos son escasos y su distribución ineficiente.",
+          solucion: "Modelo de predicción de hotspots delictivos que integra registros históricos de delitos (SIDPOL-PNP), datos socioeconómicos (INEI), variables urbanas (iluminación, densidad poblacional) y aplica algoritmos de clustering espacial (DBSCAN, KDE) y ML temporal para predecir zonas de riesgo por semana.",
+          causas: ["Patrullaje reactivo sin base analítica", "Datos delictivos existentes no se explotan analíticamente", "Concentración del delito en zonas no identificadas formalmente", "Falta de integración entre datos PNP y datos municipales"],
+          variables: {
+            independientes: ["Registros históricos de delitos por tipo y ubicación GPS", "Densidad poblacional por manzana (INEI)", "Presencia de luminarias públicas", "Día de la semana y hora", "Eventos especiales (ferias, partidos)"],
+            dependientes: ["Probabilidad de ocurrencia delictiva por zona y período", "Mapa de calor de riesgo", "Recomendación de distribución de patrullaje"]
+          },
+          diferenciador: "La mayoría de sistemas de predictive policing en Latinoamérica son importados (PredPol, Hunchlab). Esta propuesta es abierta, adaptada a la realidad de Trujillo y puede integrarse con el SIDPOL sin costo de licencia.",
+          dataset: "SIDPOL (Sistema de Denuncias PNP, requiere convenio). INEI (datos socioeconómicos, acceso público). OpenStreetMap (infraestructura urbana). Datos de luminarias municipales.",
+          articulos: [
+            "Barrera, Lapa & Maldonado (UPC, 2024). 'Asistente virtual con técnicas OSINT para la PNP'. Repositorio UPC.",
+            "Chainey et al. (2008). 'The Utility of Hotspot Mapping for Predicting Spatial Patterns of Crime'. Security Journal.",
+            "INEI Perú (2024). 'Encuesta Nacional sobre Relaciones Sociales (ENARES) y estadísticas de seguridad'."
+          ]
+        },
+        {
+          num: "G2",
+          title: "Plataforma de análisis de quejas ciudadanas con NLP para priorización en gobiernos locales",
+          para: "Municipalidades de La Libertad (Trujillo, Víctor Larco, Huanchaco) que reciben cientos de quejas y solicitudes diarias por múltiples canales.",
+          problema: "Las municipalidades reciben quejas por WhatsApp, redes sociales, Libro de Reclamaciones virtual y ventanilla presencial. No existe sistema para clasificarlas, priorizarlas y derivarlas automáticamente. Muchas quejas urgentes se pierden.",
+          solucion: "Sistema NLP que recibe quejas de múltiples canales, las clasifica por tipo (agua, pistas, seguridad, ruido, etc.), detecta urgencia mediante análisis de sentimiento, las deriva automáticamente al área responsable y genera estadísticas para la gerencia.",
+          causas: ["Gestión manual de quejas ciudadanas con alta tasa de pérdida", "Ciudadanos no reciben respuesta oportuna, generando desconfianza", "No hay indicadores de gestión municipal basados en quejas", "Canales de quejas desintegrados (WhatsApp, web, presencial)"],
+          variables: {
+            independientes: ["Texto de la queja o solicitud", "Canal de ingreso", "Fecha y hora", "Ubicación mencionada (si aplica)"],
+            dependientes: ["Categoría de la queja", "Nivel de urgencia (alto/medio/bajo)", "Área de derivación", "Tiempo de atención"]
+          },
+          diferenciador: "El enfoque multicanal (incluyendo WhatsApp, el canal más usado en Perú) y la orientación a gestión municipal peruana lo diferencian de CRMs genéricos. Tiene potencial de transferibilidad a todas las municipalidades de la región.",
+          dataset: "Datos propios (quejas de municipalidad con convenio). Corpus de texto en español peruano. Referencia técnica: BETO (BERT en español), FastText-es.",
+          articulos: [
+            "Angulo (UNFV, 2024). 'Sistema web para automatizar tramitación de documentos en ONPE'. Repositorio UNFV.",
+            "Cañete et al. (2020). 'BETO: Spanish Pre-Trained BERT Model'. PML4DC at ICLR.",
+            "PCM Perú (2024). 'Marco de atención al ciudadano y gestión de reclamos en gobierno local'."
+          ]
+        },
+        {
+          num: "G3",
+          title: "Detección de vehículos robados en tiempo real mediante visión por computadora en cámaras CCTV",
+          para: "Sistema de videovigilancia de la Municipalidad de Trujillo integrado con la PNP, que cuenta con cámaras en vías principales.",
+          problema: "El robo de vehículos es uno de los delitos más frecuentes en Trujillo. Las cámaras de videovigilancia existen, pero su revisión es manual y reactiva. No existe sistema de alerta automática por placa robada.",
+          solucion: "Sistema de reconocimiento automático de placas (ALPR - Automatic License Plate Recognition) usando YOLO + OCR (Tesseract/EasyOCR) que lee placas de vehículos en tiempo real y las coteja contra base de datos de vehículos robados (INPE/PNP), generando alerta inmediata.",
+          causas: ["Revisión manual de cámaras es inviable por el volumen", "Base de datos de vehículos robados existe pero no está integrada con cámaras", "Tiempo de respuesta ante vehículo robado detectado es demasiado alto", "Las cámaras actuales no tienen procesamiento inteligente"],
+          variables: {
+            independientes: ["Fotograma de video de cámara CCTV", "Placa detectada por OCR", "Hora y fecha", "Identificador de cámara (ubicación)"],
+            dependientes: ["Coincidencia con base de datos de robados (sí/no)", "Confianza de reconocimiento OCR (%)", "Tiempo de detección y alerta"]
+          },
+          diferenciador: "Se enfoca en el formato de placa peruana (caracteres específicos, fondo blanco/negro) y las condiciones de iluminación de Trujillo. Muchos sistemas ALPR están entrenados en placas europeas o norteamericanas y tienen bajo desempeño en placas peruanas.",
+          dataset: "Dataset propio de imágenes de placas peruanas (capturadas en campo). OpenALPR dataset (referencia). Base de datos vehículos robados: SUCAMEC/PNP (requiere convenio).",
+          articulos: [
+            "Laroca et al. (2018). 'A Robust Real-Time Automatic License Plate Recognition Based on the YOLO Detector'. IJCNN.",
+            "Henry et al. (2020). 'Road Damage Detection Using Deep Neural Networks'. IEEE Big Data.",
+            "PNP Perú (2023). 'Estadísticas de delitos patrimoniales en La Libertad'. DIRSECIU."
+          ]
+        },
+        {
+          num: "G4",
+          title: "Sistema de predicción de deserción escolar en IE públicas de La Libertad con datos SIAGIE",
+          para: "UGEL Trujillo y UGEL de provincias de La Libertad, usando el sistema SIAGIE (Sistema de Información de Apoyo a la Gestión de la IE) del MINEDU.",
+          problema: "La deserción escolar en La Libertad (especialmente en nivel secundaria en zonas rurales y periurbanas) tiene causas multifactoriales pero previsibles. El MINEDU no tiene modelos predictivos que usen los datos ya existentes en SIAGIE.",
+          solucion: "Modelo de ML que integra datos de SIAGIE (asistencia, notas, matrículas) con datos socioeconómicos (INEI, Sisfoh) y geográficos para predecir qué estudiantes tienen mayor riesgo de abandonar el año escolar, con sistema de alerta para tutores y UGEL.",
+          causas: ["SIAGIE contiene datos valiosos que no se explotan analíticamente", "El trabajo de tutoría es reactivo, no preventivo", "Factores de riesgo (pobreza, distancia, trabajo infantil) no se integran al seguimiento", "La UGEL no tiene capacidad analítica para procesar datos de miles de estudiantes"],
+          variables: {
+            independientes: ["Porcentaje de inasistencias acumuladas", "Notas en las primeras unidades", "Condición socioeconómica (Sisfoh)", "Distancia domicilio-IE", "Condición de trabajo infantil", "Repitencia previa"],
+            dependientes: ["Probabilidad de deserción en el año", "Mes estimado de mayor riesgo", "Factor de riesgo predominante"]
+          },
+          diferenciador: "Usa datos reales del sistema oficial SIAGIE que ya existe y es masivo, lo que da escala y representatividad. La mayoría de investigaciones similares construyen bases de datos propias pequeñas. Esto permite un impacto real en política pública.",
+          dataset: "SIAGIE (requiere convenio MINEDU/UGEL), Padrón de usuarios Sisfoh (MIDIS), INEI datos geográficos. Todo de acceso administrativo.",
+          articulos: [
+            "Salas & Caldas (PUCP, 2024). 'Predicting undergraduate academic performance'. Educación PUCP.",
+            "Romero & Ventura (2020). 'Educational Data Mining and Learning Analytics: An Updated Survey'. WIREs Data Mining.",
+            "MINEDU Perú (2023). 'Estadísticas de la Calidad Educativa (ESCALE). Tasa de deserción escolar por UGEL'."
+          ]
+        },
+        {
+          num: "G5",
+          title: "Optimización de rutas de recojo de residuos sólidos en Trujillo con ML y datos en tiempo real",
+          para: "Gerencia de Servicios Públicos de la Municipalidad Provincial de Trujillo, responsable de la gestión de residuos sólidos en 11 distritos.",
+          problema: "El recojo de basura en Trujillo tiene rutas fijas que no responden a la generación real de residuos. Camiones circulan por zonas con poca basura y se saturan en otras. Esto genera ineficiencia, contaminación y alto costo operativo.",
+          solucion: "Sistema de optimización de rutas con algoritmos de ML (Reinforcement Learning o algoritmos genéticos) que, alimentado con datos de sensores de nivel en contenedores, rutas históricas y tráfico en tiempo real (Google Maps API), genera la ruta óptima diaria para cada camión compactador.",
+          causas: ["Rutas de recojo diseñadas empíricamente hace años y no revisadas", "No hay datos de llenado real de contenedores ni puntos críticos", "Costos de combustible y mantenimiento de flota elevados", "Quejas ciudadanas por sectores no atendidos"],
+          variables: {
+            independientes: ["Nivel de llenado de contenedores (sensores IoT)", "Volumen histórico de residuos por zona", "Condiciones de tráfico en tiempo real", "Capacidad y disponibilidad de camiones"],
+            dependientes: ["Ruta óptima por camión", "Kilómetros recorridos totales", "Toneladas recolectadas por viaje", "Ahorro en combustible vs. ruta actual"]
+          },
+          diferenciador: "La integración de sensores IoT de bajo costo en contenedores con optimización de rutas por RL es novel en el contexto municipal peruano. La mayoría de municipalidades usa rutas fijas. Este sistema puede escalarse a otras ciudades del país.",
+          dataset: "Datos propios (GPS de camiones, histórico de recojo). OpenStreetMap (red vial de Trujillo). OEFA/MINAM (datos de generación de residuos por distrito). Google Maps API.",
+          articulos: [
+            "Vijay et al. (2016). 'Optimized waste collection algorithm with trucks RFID'. Journal of Environmental Sciences.",
+            "Huang et al. (2020). 'Vehicle Routing Problem with Time Windows and a Deep Reinforcement Learning Approach'. Applied Soft Computing.",
+            "MINAM Perú (2023). 'Informe nacional sobre gestión de residuos sólidos municipales'."
+          ]
+        }
+      ]
+    }
+  ]
+};
+
+let sectorStates = {};
+let proposalStates = {};
+
+function toggleSector(id) {
+  sectorStates[id] = !sectorStates[id];
+  document.getElementById('sector-list-' + id).className = sectorStates[id] ? 'proposals-list open' : 'proposals-list';
+  document.getElementById('sector-toggle-' + id).className = sectorStates[id] ? 'sector-toggle open' : 'sector-toggle';
+}
+
+function toggleProposal(key) {
+  proposalStates[key] = !proposalStates[key];
+  document.getElementById('proposal-body-' + key).className = proposalStates[key] ? 'proposal-body open' : 'proposal-body';
+  document.getElementById('proposal-toggle-' + key).className = proposalStates[key] ? 'proposal-toggle open' : 'proposal-toggle';
+}
+
+function render() {
+  const container = document.getElementById('main');
+  container.innerHTML = '';
+  data.sectors.forEach(sector => {
+    const sDiv = document.createElement('div');
+    sDiv.innerHTML = `
+      <div class="sector-header" onclick="toggleSector('${sector.id}')">
+        <span class="sector-icon">${sector.icon}</span>
+        <span class="sector-title">${sector.label}</span>
+        <span class="sector-count">5 propuestas</span>
+        <span class="sector-toggle" id="sector-toggle-${sector.id}">▼</span>
+      </div>
+      <div class="proposals-list" id="sector-list-${sector.id}">
+        ${sector.proposals.map((p, i) => {
+          const key = sector.id + '_' + i;
+          const varsHTML = `
+            <div style="margin-bottom:6px;"><span style="font-size:11px;color:var(--color-text-tertiary);">Independientes: </span><span style="font-size:12px;color:var(--color-text-secondary);">${p.variables.independientes.join(', ')}</span></div>
+            <div><span style="font-size:11px;color:var(--color-text-tertiary);">Dependientes: </span><span style="font-size:12px;color:var(--color-text-secondary);">${p.variables.dependientes.join(', ')}</span></div>
+          `;
+          const causasHTML = p.causas.map(c => `<li>${c}</li>`).join('');
+          const articlesHTML = p.articulos.map(a => `<div class="article-item">${a}</div>`).join('');
+          return `
+            <div class="proposal-card ${sector.colorClass}">
+              <div class="proposal-header" onclick="toggleProposal('${key}')">
+                <span class="proposal-num">${p.num}</span>
+                <span class="proposal-title-text">${p.title}</span>
+                <span class="proposal-toggle" id="proposal-toggle-${key}">▼</span>
+              </div>
+              <div class="proposal-body" id="proposal-body-${key}">
+                <div class="divider"></div>
+                <div class="field"><div class="field-label">1. Tema tentativo</div><div class="field-value">${p.title}</div></div>
+                <div class="field"><div class="field-label">2. ¿Para qué se haría?</div><div class="field-value">${p.para}</div></div>
+                <div class="field"><div class="field-label">3. Problema que resuelve</div><div class="field-value">${p.problema}</div></div>
+                <div class="field"><div class="field-label">4. Solución propuesta</div><div class="field-value">${p.solucion}</div></div>
+                <div class="field"><div class="field-label">5. Causas que afectan al problema</div><div class="field-value"><ul>${causasHTML}</ul></div></div>
+                <div class="field"><div class="field-label">6. Variables</div><div class="field-value">${varsHTML}</div></div>
+                <div class="field"><div class="field-label">7. Diferenciador real</div><div class="field-value">${p.diferenciador}</div></div>
+                <div class="field"><div class="field-label">8. Dataset</div><div class="field-value">${p.dataset}</div></div>
+                <div class="field"><div class="field-label">9. Artículos relacionados</div><div class="field-value">${articlesHTML}</div></div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+    container.appendChild(sDiv);
+  });
+}
+
+window.onload = render;
+</script>
+
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">25 propuestas de tesis en ingeniería de sistemas organizadas por sector</h2>
+<div id="main" class="container"></div>
